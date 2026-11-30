@@ -12,6 +12,7 @@ const planSchema = Schema.object({
     startHere: Schema.string(),
     startReason: Schema.string(),
     question: Schema.string(),
+    spoken: Schema.string(),
     steps: Schema.array({
       items: Schema.object({
         properties: {

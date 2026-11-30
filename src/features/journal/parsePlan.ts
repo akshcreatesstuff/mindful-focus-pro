@@ -18,6 +18,7 @@ export function parsePlan(reply: string): JournalPlan {
     startHere: needsSupport ? "" : text(data.startHere),
     startReason: needsSupport ? "" : text(data.startReason),
     question: needsSupport ? "" : text(data.question),
+    spoken: needsSupport ? "" : text(data.spoken),
     steps: steps
       .map((step: Record<string, unknown>) => ({
         task: text(step?.task),

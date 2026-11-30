@@ -14,6 +14,7 @@ export default function Journal() {
       uid={user.uid}
       repository={services.journal}
       analyst={services.analyst}
+      voices={services.voices}
     />
   );
 }

@@ -11,6 +11,8 @@ import { DataServicesContext, type DataServices } from './app/DataServicesContex
 import { createFirestoreJournal } from './features/journal/firebase/createFirestoreJournal';
 import { createGeminiAnalyst } from './features/journal/firebase/createGeminiAnalyst';
 import { createFirestoreProgress } from './features/progress/firebase/createFirestoreProgress';
+import { createDeviceNarrator } from './features/narration/createDeviceNarrator';
+import { createGeminiNarrator } from './features/narration/firebase/createGeminiNarrator';
 import { aiApp, auth, db } from './services/firebase';
 import './index.css';
 import './styles/theme.css';
@@ -24,6 +26,15 @@ const dataServices: DataServices | null = db
       analyst: aiApp
         ? createGeminiAnalyst(aiApp, import.meta.env.VITE_GEMINI_MODEL || 'gemini-3.8-flash')
         : null,
+      voices: {
+        ai: aiApp
+          ? createGeminiNarrator(
+              aiApp,
+              import.meta.env.VITE_GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts',
+            )
+          : null,
+        device: createDeviceNarrator(),
+      },
     }
   : null;
 listenToAuth(authService, store.dispatch);
