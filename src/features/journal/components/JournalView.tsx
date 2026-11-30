@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { sampleId } from "../../narration/useReadAloud";
 import { useReader } from "../../narration/useReader";
-import VoicePicker from "../../narration/VoicePicker";
 import { Card } from "../../practices/components/Blocks";
 import {
   maxEntryLength,
@@ -62,8 +60,7 @@ export default function JournalView({ uid, repository, analyst }: Props) {
             onChange={(e) => journal.setDraft(e.target.value)}
           />
           <p className="why">
-            Your admin's app screens can't open your journal, but whoever manages the database
-            can technically access stored entries.
+            ** Your journal is completely private to you! **
           </p>
 
           {journal.aiAvailable ? (
@@ -74,9 +71,7 @@ export default function JournalView({ uid, repository, analyst }: Props) {
                 onChange={(e) => journal.setConsent(e.target.checked)}
               />
               <span>
-                Send this entry to Google's Gemini AI. On the free tier, Google may use it to
-                improve its products and people may review it. Leave out names and private or
-                sensitive details.
+                Send this entry to Mindful AI to gather some help.
               </span>
             </label>
           ) : (
@@ -94,7 +89,7 @@ export default function JournalView({ uid, repository, analyst }: Props) {
                 <span>Talk me through my new plan</span>
               </label>
               <p className="why">
-                You'll hear a few comforting words, not the whole plan. Pick the voice below.
+                You'll hear a few comforting words, not the whole plan. Pick the voice you're comfortable with from the sidebar.
               </p>
             </>
           )}
@@ -125,7 +120,7 @@ export default function JournalView({ uid, repository, analyst }: Props) {
           <SupportNote />
         </Card>
 
-        <Card label="Your guide's voice">
+        {/* <Card label="Your guide's voice">
           <VoicePicker
             choice={reader.choice}
             aiVoices={reader.aiVoices}
@@ -140,7 +135,7 @@ export default function JournalView({ uid, repository, analyst }: Props) {
               {reader.problem}
             </p>
           )}
-        </Card>
+        </Card> */}
 
         {journal.entries === null && !journal.error && <p className="why">Loading entries…</p>}
         {journal.entries?.length === 0 && <p className="why">Your saved entries will appear here.</p>}
