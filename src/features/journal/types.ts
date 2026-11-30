@@ -13,6 +13,8 @@ export type JournalPlan = {
   startReason: string;
   steps: PlanStep[];
   question: string;
+  /** A comforting message to be said aloud. Missing on older entries. */
+  spoken?: string;
 };
 
 export type JournalEntry = {

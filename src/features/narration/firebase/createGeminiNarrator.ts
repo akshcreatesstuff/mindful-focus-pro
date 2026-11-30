@@ -3,22 +3,30 @@ import { getAI, getGenerativeModel, GoogleAIBackend, ResponseModality } from "fi
 import { getAudioContext, unlockAudio } from "../../../services/audio";
 import { toWav } from "../toWav";
 import type { Narrator } from "../types";
-
-// "Vindemiatrix" is one of Gemini's prebuilt voices, described by Google as gentle
-const voiceName = "Vindemiatrix";
+import { defaultAiVoice, geminiVoices } from "./geminiVoices";
 
 export function createGeminiNarrator(app: FirebaseApp, modelName: string): Narrator {
-  const model = getGenerativeModel(getAI(app, { backend: new GoogleAIBackend() }), {
-    model: modelName,
-    generationConfig: {
-      responseModalities: [ResponseModality.AUDIO],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
-    },
-  });
+  const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+  const modelFor = (voiceName: string) =>
+    getGenerativeModel(ai, {
+      model: modelName,
+      generationConfig: {
+        responseModalities: [ResponseModality.AUDIO],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
+      },
+    });
 
   return {
-    async speak(sentences, signal) {
+    watchVoices(onChange) {
+      onChange(geminiVoices);
+      return () => {};
+    },
+
+    async speak(sentences, signal, voiceName) {
       await unlockAudio();
+      const known = geminiVoices.some((voice) => voice.name === voiceName);
+      const model = modelFor(known ? voiceName! : defaultAiVoice);
       const result = await model.generateContent(sentences.join("\n"), { signal });
       if (signal.aborted) return;
 

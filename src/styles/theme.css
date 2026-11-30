@@ -614,6 +614,7 @@ body {
 /* ── App additions ─────────────────────────────────── */
 .journal-list { display: flex; flex-direction: column; gap: 16px; }
 textarea.input { resize: vertical; margin-bottom: 12px; }
+select.input { margin-top: 0; }
 .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 12px; }
 .consent input { margin-top: 4px; }
 .journal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }

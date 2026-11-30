@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Voices } from "../../narration/types";
-import { useReadAloud } from "../../narration/useReadAloud";
+import { sampleId, useReadAloud } from "../../narration/useReadAloud";
+import VoicePicker from "../../narration/VoicePicker";
 import { Card } from "../../practices/components/Blocks";
 import {
   maxEntryLength,
@@ -20,7 +21,7 @@ type Props = {
 };
 
 export default function JournalView({ uid, repository, analyst, voices }: Props) {
-  const reader = useReadAloud(voices);
+  const reader = useReadAloud(uid, voices);
   const [autoRead, setAutoRead] = useState(true);
   // A plan can arrive after the person has changed a choice or left the page
   const onPlanRef = useRef<(id: string, plan: JournalPlan) => void>(() => {});
@@ -84,11 +85,10 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
                   checked={autoRead}
                   onChange={(e) => setAutoRead(e.target.checked)}
                 />
-                <span>Read my new plan aloud</span>
+                <span>Talk me through my new plan</span>
               </label>
               <p className="why">
-                While the AI box is ticked, the plan is also sent to Gemini to create a calm voice.
-                Otherwise your browser's own voice reads it.
+                You'll hear a few comforting words, not the whole plan. Pick the voice below.
               </p>
             </>
           )}
@@ -116,12 +116,24 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
               {journal.error}
             </p>
           )}
-          {reader.readingId === null && reader.voiceNote && (
-            <p className="why" role="status">
-              {reader.voiceNote}
+          <SupportNote />
+        </Card>
+
+        <Card label="Your guide's voice">
+          <VoicePicker
+            choice={reader.choice}
+            aiVoices={reader.aiVoices}
+            deviceVoices={reader.deviceVoices}
+            playing={reader.readingId === sampleId}
+            onChoose={reader.choose}
+            onPlaySample={() => reader.playSample(journal.consent)}
+            onStop={reader.stop}
+          />
+          {reader.problem && (
+            <p className="save-error" role="alert">
+              {reader.problem}
             </p>
           )}
-          <SupportNote />
         </Card>
 
         {journal.entries === null && !journal.error && <p className="why">Loading entries…</p>}
@@ -131,16 +143,11 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
           <Card key={entry.id} label={new Date(entry.createdAt).toLocaleString()}>
             <p className="entry-text">{entry.text}</p>
             {entry.plan && <PlanView plan={entry.plan} />}
-            {reader.readingId === entry.id && reader.voiceNote && (
-              <p className="why" role="status">
-                {reader.voiceNote}
-              </p>
-            )}
             <div className="journal-actions">
               {entry.plan &&
                 (reader.readingId === entry.id ? (
                   <button type="button" className="btn primary" onClick={reader.stop}>
-                    Stop reading
+                    Stop
                   </button>
                 ) : (
                   <button
@@ -148,7 +155,7 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
                     className="btn primary"
                     onClick={() => reader.read(entry.id, entry.plan!, journal.consent)}
                   >
-                    Read aloud
+                    Talk me through it
                   </button>
                 ))}
               {!entry.plan && journal.aiAvailable && (
