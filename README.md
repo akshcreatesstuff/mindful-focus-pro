@@ -71,3 +71,12 @@ progress, so do not treat streaks as tamper-proof.
 
 The default model is `gemini-3.8-flash`. On the free tier, Google may use entries to improve its
 products and human reviewers may read them. Move to the paid tier before collecting real journals.
+
+## Timer chime and read-aloud
+
+- A soft chime repeats for about 30 seconds when a timer ends, on any page of the app. Press
+  "Okay" to stop it. The sidebar has chime on/off, a sample and optional desktop alerts.
+- The app must stay open in a tab. A sleeping computer, locked phone or muted device may not ring.
+  After reloading the page, click once so the browser allows sound.
+- Journal plans can be read aloud with the Gemini voice "Vindemiatrix"
+  (model `gemini-3.8-flash-tts`), falling back to the browser's voice.

@@ -10,17 +10,8 @@ const options = [
 ];
 
 export default function BreathTimer({ timer }: { timer: TimerState }) {
-  const { saveTimer, completeTimer } = useProgress();
-  const { remaining, toggle } = useCountdown(
-    timer,
-    (next) => saveTimer("breath", next),
-    (finished) =>
-      completeTimer("breath", finished, {
-        kind: "breath",
-        seconds: finished.duration,
-        at: Date.now(),
-      }),
-  );
+  const { saveTimer } = useProgress();
+  const { remaining, toggle } = useCountdown(timer, (next) => saveTimer("breath", next));
   const phase = breathPhase(timer.duration - remaining);
   const label = {
     idle: "breathe",

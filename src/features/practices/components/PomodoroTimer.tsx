@@ -16,26 +16,10 @@ const options: { value: Mode; label: string }[] = [
 ];
 
 export default function PomodoroTimer({ progress }: { progress: Progress }) {
-  const { saveTimer, completeTimer } = useProgress();
+  const { saveTimer } = useProgress();
   const timer = progress.timers.pomodoro;
   const sessions = totalsFor(progress, "pomodoro").count;
-  const { remaining, toggle } = useCountdown(
-    timer,
-    (next) => saveTimer("pomodoro", next),
-    (finished) => {
-      const isWork = finished.mode === "work";
-      completeTimer(
-        "pomodoro",
-        finished,
-        isWork ? { kind: "pomodoro", seconds: finished.duration, at: Date.now() } : null,
-      );
-      const message = isWork
-        ? "🍅 Session complete! Time to rest."
-        : "✅ Break over. Back to focus!";
-      // A short delay lets the screen show 0:00 before the alert blocks it
-      setTimeout(() => window.alert(message), 50);
-    },
-  );
+  const { remaining, toggle } = useCountdown(timer, (next) => saveTimer("pomodoro", next));
   // The first dot is lit before any session, then one per finished session in each set of four
   const litDots = sessions === 0 ? 1 : sessions % 4;
   const reset = (mode: Mode) => saveTimer("pomodoro", newTimer(seconds[mode], mode));

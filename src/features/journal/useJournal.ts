@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import type { JournalAnalyst, JournalEntry, JournalRepository } from "./types";
+import type { JournalAnalyst, JournalEntry, JournalPlan, JournalRepository } from "./types";
 
 // State and actions of the journal page, with no markup
 export function useJournal(
   uid: string,
   repository: JournalRepository,
   analyst: JournalAnalyst | null,
+  onPlan: (entryId: string, plan: JournalPlan) => void,
 ) {
   const [entries, setEntries] = useState<JournalEntry[] | null>(null);
   const [draft, setDraft] = useState("");
@@ -25,7 +26,9 @@ export function useJournal(
   async function createPlan(entryId: string, text: string) {
     if (!analyst) return;
     try {
-      await repository.savePlan(uid, entryId, await analyst.analyze(text));
+      const plan = await analyst.analyze(text);
+      await repository.savePlan(uid, entryId, plan);
+      onPlan(entryId, plan);
     } catch (cause) {
       console.error(cause);
       setError("Your entry is saved, but a plan couldn't be created. Try again from the entry.");

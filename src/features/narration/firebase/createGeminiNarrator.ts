@@ -1,0 +1,46 @@
+import type { FirebaseApp } from "firebase/app";
+import { getAI, getGenerativeModel, GoogleAIBackend, ResponseModality } from "firebase/ai";
+import { getAudioContext, unlockAudio } from "../../../services/audio";
+import { toWav } from "../toWav";
+import type { Narrator } from "../types";
+
+// "Vindemiatrix" is one of Gemini's prebuilt voices, described by Google as gentle
+const voiceName = "Vindemiatrix";
+
+export function createGeminiNarrator(app: FirebaseApp, modelName: string): Narrator {
+  const model = getGenerativeModel(getAI(app, { backend: new GoogleAIBackend() }), {
+    model: modelName,
+    generationConfig: {
+      responseModalities: [ResponseModality.AUDIO],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
+    },
+  });
+
+  return {
+    async speak(sentences, signal) {
+      await unlockAudio();
+      const result = await model.generateContent(sentences.join("\n"), { signal });
+      if (signal.aborted) return;
+
+      const sound = result.response.inlineDataParts()?.[0]?.inlineData;
+      if (!sound) throw new Error("The reply has no audio");
+      let bytes = Uint8Array.from(atob(sound.data), (letter) => letter.charCodeAt(0));
+      if (/l16|pcm/i.test(sound.mimeType)) {
+        bytes = toWav(bytes, Number(/rate=(\d+)/.exec(sound.mimeType)?.[1]) || 24000);
+      }
+
+      const audio = getAudioContext();
+      const buffer = await audio.decodeAudioData(bytes.buffer);
+      if (signal.aborted) return;
+
+      await new Promise<void>((resolve) => {
+        const source = audio.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audio.destination);
+        source.onended = () => resolve();
+        signal.addEventListener("abort", () => source.stop(), { once: true });
+        source.start();
+      });
+    },
+  };
+}

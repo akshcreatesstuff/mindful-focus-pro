@@ -621,6 +621,14 @@ textarea.input { resize: vertical; margin-bottom: 12px; }
 .plan { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
 .plan .highlight-box { margin-top: 0; }
 .save-error { color: #A4332A; margin: 0 0 16px; }
+.alarm {
+  position: fixed; right: 24px; bottom: 24px; z-index: 300; width: min(340px, calc(100vw - 32px));
+  background: var(--surface); border: 1px solid var(--warm-light); border-left: 4px solid var(--warm);
+  border-radius: var(--radius); box-shadow: 0 8px 32px rgba(0,0,0,0.14); padding: 20px;
+}
+.alarm-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; margin-bottom: 6px; }
+.alarm p { margin-bottom: 14px; }
+@media (max-width: 640px) { .alarm { right: 16px; bottom: 16px; } }
 a.nav-link, a.nav-link:hover { text-decoration: none; }
 /* Match the original, where buttons kept the browser line height */
 button, a.nav-link { line-height: normal; }
