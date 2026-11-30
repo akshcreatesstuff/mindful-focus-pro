@@ -1,6 +1,7 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { protectedPages } from "../app/pages";
 import AlarmControls from "../features/alarm/AlarmControls";
+import SidebarVoice from "../features/narration/SidebarVoice";
 import { practices } from "../features/practices/practices";
 import { streakOf } from "../features/progress/progressModel";
 import { useProgress } from "../features/progress/useProgress";
@@ -61,6 +62,7 @@ export default function Sidebar({ open, email, onNavigate, onLogout }: Props) {
       ))}
 
       <AlarmControls />
+      <SidebarVoice />
 
       <div className="nav-user">
         <div className="nav-email">{email}</div>

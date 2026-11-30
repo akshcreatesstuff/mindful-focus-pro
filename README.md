@@ -79,5 +79,5 @@ products and human reviewers may read them. Move to the paid tier before collect
 - The app must stay open in a tab. A sleeping computer, locked phone or muted device may not ring.
   After reloading the page, click once so the browser allows sound.
 - "Talk me through it" says a short, comforting message about a journal plan, not the plan itself.
-- Choose the voice on the Journal page under "Your guide's voice". The choice is saved per account
+- Choose the voice on the Journal page under "Your guide's voice" or in the sidebar. The choice is saved per account
   in this browser. Gemini voices use `gemini-3.8-flash-tts`; device voices come from the browser.

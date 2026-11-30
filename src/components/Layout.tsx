@@ -4,6 +4,7 @@ import { useDataServices } from "../app/useDataServices";
 import { useAuthService } from "../features/auth/useAuthService";
 import { createSingingBowlChime } from "../features/alarm/createSingingBowlChime";
 import TimerAlarmProvider from "../features/alarm/TimerAlarmProvider";
+import ReadAloudProvider from "../features/narration/ReadAloudProvider";
 import ProgressProvider from "../features/progress/ProgressProvider";
 import AppShell from "./AppShell";
 
@@ -29,9 +30,11 @@ export default function Layout() {
     // The key gives each account its own data
     <ProgressProvider key={user.uid} user={user} repository={services.progress}>
       <TimerAlarmProvider chime={chime}>
-        <AppShell email={user.email} onLogout={() => authService?.signOut()}>
-          <Outlet />
-        </AppShell>
+        <ReadAloudProvider userId={user.uid} voices={services.voices}>
+          <AppShell email={user.email} onLogout={() => authService?.signOut()}>
+            <Outlet />
+          </AppShell>
+        </ReadAloudProvider>
       </TimerAlarmProvider>
     </ProgressProvider>
   );

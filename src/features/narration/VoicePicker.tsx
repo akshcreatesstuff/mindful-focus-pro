@@ -9,6 +9,8 @@ type Props = {
   onChoose: (choice: VoiceChoice | null) => void;
   onPlaySample: () => void;
   onStop: () => void;
+  /** Smaller layout for the sidebar. */
+  compact?: boolean;
 };
 
 export default function VoicePicker(props: Props) {
@@ -36,16 +38,24 @@ export default function VoicePicker(props: Props) {
           </optgroup>
         ))}
       </select>
-      <div className="journal-actions">
-        <button type="button" className="btn" onClick={props.playing ? props.onStop : props.onPlaySample}>
+      <div className={props.compact ? undefined : "journal-actions"}>
+        <button
+          type="button"
+          className={props.compact ? "nav-link" : "btn"}
+          onClick={props.playing ? props.onStop : props.onPlaySample}
+        >
           {props.playing ? "Stop sample" : "Play sample"}
         </button>
       </div>
-      <p className="why">
-        Choosing an AI voice sends each spoken message to Google's Gemini when it plays,
-        including for older entries. Automatic uses the AI voice only while the AI box is
-        ticked, and your device's voice otherwise. Device voices vary between browsers.
-      </p>
+      {props.compact ? (
+        <p className="nav-email">AI voices send spoken messages to Google's Gemini.</p>
+      ) : (
+        <p className="why">
+          Choosing an AI voice sends each spoken message to Google's Gemini when it plays,
+          including for older entries. Automatic uses the AI voice only while the AI box is
+          ticked, and your device's voice otherwise. Device voices vary between browsers.
+        </p>
+      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { Voices } from "../../narration/types";
-import { sampleId, useReadAloud } from "../../narration/useReadAloud";
+import { sampleId } from "../../narration/useReadAloud";
+import { useReader } from "../../narration/useReader";
 import VoicePicker from "../../narration/VoicePicker";
 import { Card } from "../../practices/components/Blocks";
 import {
@@ -17,15 +17,21 @@ type Props = {
   uid: string;
   repository: JournalRepository;
   analyst: JournalAnalyst | null;
-  voices: Voices;
 };
 
-export default function JournalView({ uid, repository, analyst, voices }: Props) {
-  const reader = useReadAloud(uid, voices);
+export default function JournalView({ uid, repository, analyst }: Props) {
+  const reader = useReader();
+  const stopRef = useRef(reader.stop);
   const [autoRead, setAutoRead] = useState(true);
   // A plan can arrive after the person has changed a choice or left the page
   const onPlanRef = useRef<(id: string, plan: JournalPlan) => void>(() => {});
   const journal = useJournal(uid, repository, analyst, (id, plan) => onPlanRef.current(id, plan));
+
+  useEffect(() => {
+    stopRef.current = reader.stop;
+  });
+  // Leaving the journal stops the voice
+  useEffect(() => () => stopRef.current(), []);
 
   useEffect(() => {
     onPlanRef.current = (id, plan) => {
