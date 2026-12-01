@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Voices } from "../../narration/types";
-import { sampleId, useReadAloud } from "../../narration/useReadAloud";
-import VoicePicker from "../../narration/VoicePicker";
+import { useReader } from "../../narration/useReader";
 import { Card } from "../../practices/components/Blocks";
 import {
   maxEntryLength,
@@ -10,6 +8,8 @@ import {
   type JournalRepository,
 } from "../types";
 import { useJournal } from "../useJournal";
+import BusyPopup from "./BusyPopup";
+import MindfulLoader from "./MindfulLoader";
 import PlanView from "./PlanView";
 import SupportNote from "./SupportNote";
 
@@ -17,15 +17,21 @@ type Props = {
   uid: string;
   repository: JournalRepository;
   analyst: JournalAnalyst | null;
-  voices: Voices;
 };
 
-export default function JournalView({ uid, repository, analyst, voices }: Props) {
-  const reader = useReadAloud(uid, voices);
+export default function JournalView({ uid, repository, analyst }: Props) {
+  const reader = useReader();
+  const stopRef = useRef(reader.stop);
   const [autoRead, setAutoRead] = useState(true);
   // A plan can arrive after the person has changed a choice or left the page
   const onPlanRef = useRef<(id: string, plan: JournalPlan) => void>(() => {});
   const journal = useJournal(uid, repository, analyst, (id, plan) => onPlanRef.current(id, plan));
+
+  useEffect(() => {
+    stopRef.current = reader.stop;
+  });
+  // Leaving the journal stops the voice
+  useEffect(() => () => stopRef.current(), []);
 
   useEffect(() => {
     onPlanRef.current = (id, plan) => {
@@ -44,6 +50,10 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
     <div className="page">
       <h1>Journal</h1>
 
+      {journal.busyStage && (
+        <BusyPopup stage={journal.busyStage} onClose={journal.closeBusyPopup} />
+      )}
+
       <div className="journal-list">
         <Card label="How are you feeling? What's on your mind?">
           <textarea
@@ -56,8 +66,7 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
             onChange={(e) => journal.setDraft(e.target.value)}
           />
           <p className="why">
-            Your admin's app screens can't open your journal, but whoever manages the database
-            can technically access stored entries.
+            ** Your journal is completely private to you! **
           </p>
 
           {journal.aiAvailable ? (
@@ -68,9 +77,7 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
                 onChange={(e) => journal.setConsent(e.target.checked)}
               />
               <span>
-                Send this entry to Google's Gemini AI. On the free tier, Google may use it to
-                improve its products and people may review it. Leave out names and private or
-                sensitive details.
+                Send this entry to Mindful AI to gather some help.
               </span>
             </label>
           ) : (
@@ -88,7 +95,7 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
                 <span>Talk me through my new plan</span>
               </label>
               <p className="why">
-                You'll hear a few comforting words, not the whole plan. Pick the voice below.
+                You'll hear a few comforting words, not the whole plan. Pick the voice you're comfortable with from the sidebar.
               </p>
             </>
           )}
@@ -111,6 +118,7 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
               Save only
             </button>
           </div>
+          {journal.planningId === "new" && <MindfulLoader />}
           {journal.error && (
             <p className="save-error" role="alert">
               {journal.error}
@@ -119,7 +127,7 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
           <SupportNote />
         </Card>
 
-        <Card label="Your guide's voice">
+        {/* <Card label="Your guide's voice">
           <VoicePicker
             choice={reader.choice}
             aiVoices={reader.aiVoices}
@@ -134,7 +142,7 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
               {reader.problem}
             </p>
           )}
-        </Card>
+        </Card> */}
 
         {journal.entries === null && !journal.error && <p className="why">Loading entries…</p>}
         {journal.entries?.length === 0 && <p className="why">Your saved entries will appear here.</p>}
@@ -163,7 +171,6 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
                   type="button"
                   className="btn"
                   disabled={busy || !journal.consent}
-                  title={journal.consent ? undefined : "Tick the AI box above first"}
                   onClick={() => journal.retryPlan(entry)}
                 >
                   {journal.busyId === entry.id ? "Working…" : "Make a plan"}
@@ -179,6 +186,15 @@ export default function JournalView({ uid, repository, analyst, voices }: Props)
                 Delete
               </button>
             </div>
+            {journal.planningId === entry.id && <MindfulLoader />}
+            {!entry.plan && journal.aiAvailable && !journal.consent && (
+              <p className="why">To make a plan, first tick "Send this entry…" at the top of the page.</p>
+            )}
+            {!entry.plan && journal.failedId === entry.id && (
+              <p className="save-error" role="alert">
+                Your entry is saved, but a plan couldn't be created. Please try again.
+              </p>
+            )}
           </Card>
         ))}
       </div>

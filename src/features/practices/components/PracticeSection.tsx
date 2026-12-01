@@ -8,7 +8,7 @@ export default function PracticeSection({ practice }: { practice: Practice }) {
       <div className="practice-header">
         <div className="practice-icon" aria-hidden="true">{icon}</div>
         <div className="practice-meta">
-          <h2 className="practice-title">{title}</h2>
+          <h1 className="practice-title">{title}</h1>
           <div className="practice-subtitle">{subtitle}</div>
         </div>
       </div>

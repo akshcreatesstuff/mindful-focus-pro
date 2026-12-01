@@ -28,6 +28,7 @@ Then open the address Vite prints (usually http://localhost:5173).
 - Colors, fonts, sizes and layout are in `src/styles/theme.css`.
 - Fonts (Cormorant Garamond and DM Mono) are loaded in `index.html`.
 - The five practices are listed in `src/features/practices/practices.ts`; their text is in `content/`.
+- Each practice has its own page at `/practices/<id>`. The Dashboard links to all of them.
 - The streak counts finished breathing and work sessions in total.
 
 ## Set up login (Firebase)
@@ -69,6 +70,10 @@ progress, so do not treat streaks as tamper-proof.
 3. Do not put a Gemini API key in the app; Firebase keeps it on its servers.
 4. Before real users, set up **App Check** and add `VITE_RECAPTCHA_SITE_KEY`.
 
+While a plan is being made, a carousel shows the messages in `features/journal/loaderSlides.ts`.
+
+If the AI is busy, the app tries twice more (after 3 and 8 seconds) and shows a pop-up.
+
 The default model is `gemini-3.8-flash`. On the free tier, Google may use entries to improve its
 products and human reviewers may read them. Move to the paid tier before collecting real journals.
 
@@ -79,5 +84,5 @@ products and human reviewers may read them. Move to the paid tier before collect
 - The app must stay open in a tab. A sleeping computer, locked phone or muted device may not ring.
   After reloading the page, click once so the browser allows sound.
 - "Talk me through it" says a short, comforting message about a journal plan, not the plan itself.
-- Choose the voice on the Journal page under "Your guide's voice". The choice is saved per account
-  in this browser. Gemini voices use `gemini-3.8-flash-tts`; device voices come from the browser.
+- Choose the voice in the sidebar. The choice is saved per account in this browser.
+  Gemini voices use `gemini-3.8-flash-tts`; device voices come from the browser.

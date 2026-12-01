@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { streakOf } from "../features/progress/progressModel";
 import { useProgress } from "../features/progress/useProgress";
 import Sidebar from "./Sidebar";
@@ -13,6 +14,12 @@ type Props = {
 export default function AppShell({ email, onLogout, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { progress, saveError } = useProgress();
+  const { pathname } = useLocation();
+
+  // Each page opens from the top, not where the last one was scrolled to
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <>

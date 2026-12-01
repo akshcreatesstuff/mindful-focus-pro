@@ -36,9 +36,16 @@ export interface JournalRepository {
   remove(uid: string, entryId: string): Promise<void>;
 }
 
+/** What to tell the writer while the AI is overloaded. */
+export type BusyStage = "retrying" | "gaveUp";
+
+/** The AI is overloaded for the moment, so asking again later may work. */
+export class AnalystBusyError extends Error {}
+
 /** The AI that reads an entry. */
 export interface JournalAnalyst {
-  analyze(text: string): Promise<JournalPlan>;
+  /** `onRetry` is called if the analyst has to wait and ask again. */
+  analyze(text: string, onRetry?: () => void): Promise<JournalPlan>;
 }
 
 export const maxEntryLength = 5000;

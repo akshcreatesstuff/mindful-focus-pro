@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import type { JournalAnalyst, JournalEntry, JournalPlan, JournalRepository } from "./types";
+import {
+  AnalystBusyError,
+  type BusyStage,
+  type JournalAnalyst,
+  type JournalEntry,
+  type JournalPlan,
+  type JournalRepository,
+} from "./types";
 
 // State and actions of the journal page, with no markup
 export function useJournal(
@@ -13,6 +20,10 @@ export function useJournal(
   const [consent, setConsent] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // The entry whose plan just failed, so the message can appear beside it
+  const [failedId, setFailedId] = useState<string | null>(null);
+  const [planning, setPlanning] = useState(false); // true while the AI is working
+  const [busyStage, setBusyStage] = useState<BusyStage | null>(null);
 
   useEffect(
     () =>
@@ -25,13 +36,18 @@ export function useJournal(
 
   async function createPlan(entryId: string, text: string) {
     if (!analyst) return;
+    setPlanning(true);
     try {
-      const plan = await analyst.analyze(text);
+      const plan = await analyst.analyze(text, () => setBusyStage("retrying"));
+      setBusyStage(null);
       await repository.savePlan(uid, entryId, plan);
       onPlan(entryId, plan);
     } catch (cause) {
       console.error(cause);
-      setError("Your entry is saved, but a plan couldn't be created. Try again from the entry.");
+      setFailedId(entryId);
+      setBusyStage(cause instanceof AnalystBusyError ? "gaveUp" : null);
+    } finally {
+      setPlanning(false);
     }
   }
 
@@ -40,6 +56,7 @@ export function useJournal(
     const text = draft.trim();
     if (!text) return;
     setError("");
+    setFailedId(null);
     setBusyId("new");
     try {
       const id = await repository.add(uid, text);
@@ -55,6 +72,7 @@ export function useJournal(
 
   async function retryPlan(entry: JournalEntry) {
     setError("");
+    setFailedId(null);
     setBusyId(entry.id);
     await createPlan(entry.id, entry.text);
     setBusyId(null);
@@ -75,6 +93,10 @@ export function useJournal(
     setConsent,
     busyId,
     error,
+    failedId,
+    planningId: planning ? busyId : null,
+    busyStage,
+    closeBusyPopup: () => setBusyStage(null),
     aiAvailable: analyst !== null,
     save,
     retryPlan,

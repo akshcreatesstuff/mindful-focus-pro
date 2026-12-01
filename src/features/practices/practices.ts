@@ -14,7 +14,7 @@ export type Practice = {
   Body: ComponentType;
 };
 
-// Adding a practice here creates its section and sidebar link
+// Adding a practice here creates its page, sidebar link and Dashboard card
 export const practices: Practice[] = [
   {
     id: "anchor",
@@ -57,3 +57,5 @@ export const practices: Practice[] = [
     Body: AwarenessBody,
   },
 ];
+
+export const practicePath = (id: string) => `/practices/${id}`;

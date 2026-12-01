@@ -10,6 +10,7 @@ import { listenToAuth } from './features/auth/listenToAuth';
 import { DataServicesContext, type DataServices } from './app/DataServicesContext';
 import { createFirestoreJournal } from './features/journal/firebase/createFirestoreJournal';
 import { createGeminiAnalyst } from './features/journal/firebase/createGeminiAnalyst';
+import { withRetry } from './features/journal/withRetry';
 import { createFirestoreProgress } from './features/progress/firebase/createFirestoreProgress';
 import { createDeviceNarrator } from './features/narration/createDeviceNarrator';
 import { createGeminiNarrator } from './features/narration/firebase/createGeminiNarrator';
@@ -24,7 +25,9 @@ const dataServices: DataServices | null = db
       progress: createFirestoreProgress(db),
       journal: createFirestoreJournal(db),
       analyst: aiApp
-        ? createGeminiAnalyst(aiApp, import.meta.env.VITE_GEMINI_MODEL || 'gemini-3.8-flash')
+        ? withRetry(
+            createGeminiAnalyst(aiApp, import.meta.env.VITE_GEMINI_MODEL || 'gemini-3.8-flash'),
+          )
         : null,
       voices: {
         ai: aiApp
