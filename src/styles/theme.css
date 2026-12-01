@@ -663,3 +663,19 @@ button, a.nav-link { line-height: normal; }
 @media (prefers-reduced-motion: reduce) {
   .practice { animation: none; }
 }
+.popup {
+  margin: auto; width: min(360px, calc(100vw - 32px)); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--warm-light); border-radius: 24px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.18);
+}
+.popup[open] { animation: fadeIn 0.3s ease both; }
+.popup::backdrop { background: rgba(28,26,22,0.35); }
+.popup-body { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 24px; text-align: center; }
+.popup-icon {
+  width: 72px; height: 72px; border-radius: 50%; font-size: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--cool-light), var(--warm-light));
+}
+.popup-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 400; line-height: 1.2; }
+.popup .btn { border-radius: 20px; margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .popup[open] { animation: none; } }

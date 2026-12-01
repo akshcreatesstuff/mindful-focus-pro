@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import type { JournalAnalyst, JournalEntry, JournalPlan, JournalRepository } from "./types";
+import {
+  AnalystBusyError,
+  type BusyStage,
+  type JournalAnalyst,
+  type JournalEntry,
+  type JournalPlan,
+  type JournalRepository,
+} from "./types";
 
 // State and actions of the journal page, with no markup
 export function useJournal(
@@ -15,6 +22,7 @@ export function useJournal(
   const [error, setError] = useState("");
   // The entry whose plan just failed, so the message can appear beside it
   const [failedId, setFailedId] = useState<string | null>(null);
+  const [busyStage, setBusyStage] = useState<BusyStage | null>(null);
 
   useEffect(
     () =>
@@ -28,12 +36,14 @@ export function useJournal(
   async function createPlan(entryId: string, text: string) {
     if (!analyst) return;
     try {
-      const plan = await analyst.analyze(text);
+      const plan = await analyst.analyze(text, () => setBusyStage("retrying"));
+      setBusyStage(null);
       await repository.savePlan(uid, entryId, plan);
       onPlan(entryId, plan);
     } catch (cause) {
       console.error(cause);
       setFailedId(entryId);
+      setBusyStage(cause instanceof AnalystBusyError ? "gaveUp" : null);
     }
   }
 
@@ -80,6 +90,8 @@ export function useJournal(
     busyId,
     error,
     failedId,
+    busyStage,
+    closeBusyPopup: () => setBusyStage(null),
     aiAvailable: analyst !== null,
     save,
     retryPlan,

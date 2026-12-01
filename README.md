@@ -70,6 +70,8 @@ progress, so do not treat streaks as tamper-proof.
 3. Do not put a Gemini API key in the app; Firebase keeps it on its servers.
 4. Before real users, set up **App Check** and add `VITE_RECAPTCHA_SITE_KEY`.
 
+If the AI is busy, the app tries twice more (after 3 and 8 seconds) and shows a pop-up.
+
 The default model is `gemini-3.8-flash`. On the free tier, Google may use entries to improve its
 products and human reviewers may read them. Move to the paid tier before collecting real journals.
 

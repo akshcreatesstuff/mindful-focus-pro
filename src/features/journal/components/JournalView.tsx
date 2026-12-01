@@ -8,6 +8,7 @@ import {
   type JournalRepository,
 } from "../types";
 import { useJournal } from "../useJournal";
+import BusyPopup from "./BusyPopup";
 import PlanView from "./PlanView";
 import SupportNote from "./SupportNote";
 
@@ -47,6 +48,10 @@ export default function JournalView({ uid, repository, analyst }: Props) {
   return (
     <div className="page">
       <h1>Journal</h1>
+
+      {journal.busyStage && (
+        <BusyPopup stage={journal.busyStage} onClose={journal.closeBusyPopup} />
+      )}
 
       <div className="journal-list">
         <Card label="How are you feeling? What's on your mind?">
