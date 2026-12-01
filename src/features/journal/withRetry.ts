@@ -14,7 +14,7 @@ export function withRetry(analyst: JournalAnalyst): JournalAnalyst {
           return await analyst.analyze(text);
         } catch (cause) {
           if (!(cause instanceof AnalystBusyError)) throw cause;
-          console.warn("The AI is busy; trying again shortly.", cause.cause);
+          console.warn("The Mindful AI is busy; trying again shortly.", cause.cause);
           onRetry?.();
           await wait(delay);
         }
