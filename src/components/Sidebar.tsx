@@ -1,10 +1,13 @@
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { protectedPages } from "../app/pages";
 import AlarmControls from "../features/alarm/AlarmControls";
 import SidebarVoice from "../features/narration/SidebarVoice";
-import { practices } from "../features/practices/practices";
+import { practicePath, practices } from "../features/practices/practices";
 import { streakOf } from "../features/progress/progressModel";
 import { useProgress } from "../features/progress/useProgress";
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  isActive ? "nav-link active" : "nav-link";
 
 type Props = {
   open: boolean;
@@ -15,8 +18,6 @@ type Props = {
 
 export default function Sidebar({ open, email, onNavigate, onLogout }: Props) {
   const { progress } = useProgress();
-  const { pathname, hash } = useLocation();
-  const activeHash = hash || `#${practices[0].id}`;
 
   return (
     <nav className={open ? "sidebar open" : "sidebar"}>
@@ -38,14 +39,9 @@ export default function Sidebar({ open, email, onNavigate, onLogout }: Props) {
 
       <div className="nav-section-label">Practices</div>
       {practices.map(({ id, icon, title }) => (
-        <Link
-          key={id}
-          to={`/#${id}`}
-          onClick={onNavigate}
-          className={pathname === "/" && activeHash === `#${id}` ? "nav-link active" : "nav-link"}
-        >
+        <NavLink key={id} to={practicePath(id)} onClick={onNavigate} className={linkClass}>
           <span className="nav-icon" aria-hidden="true">{icon}</span> {title}
-        </Link>
+        </NavLink>
       ))}
 
       <div className="nav-section-label">App</div>
@@ -55,7 +51,7 @@ export default function Sidebar({ open, email, onNavigate, onLogout }: Props) {
           to={path}
           end
           onClick={onNavigate}
-          className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+          className={linkClass}
         >
           {label}
         </NavLink>

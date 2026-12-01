@@ -1,26 +1,5 @@
-import { Fragment, useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import PracticeSection from "../../features/practices/components/PracticeSection";
-import { practices } from "../../features/practices/practices";
-import ProgressGate from "../../features/progress/ProgressGate";
-
-function Practices() {
-  const { hash, key } = useLocation();
-
-  // Scroll to the practice chosen in the sidebar, even if it is clicked twice
-  useEffect(() => {
-    if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
-    }
-  }, [hash, key]);
-
-  return practices.map((practice, index) => (
-    <Fragment key={practice.id}>
-      {index > 0 && <hr className="divider" />}
-      <PracticeSection practice={practice} />
-    </Fragment>
-  ));
-}
+import { Link } from "react-router-dom";
+import { practicePath, practices } from "../../features/practices/practices";
 
 export default function Dashboard() {
   return (
@@ -38,7 +17,17 @@ export default function Dashboard() {
         </p>
       </div>
 
-      <ProgressGate>{() => <Practices />}</ProgressGate>
+      <div className="cards-grid">
+        {practices.map(({ id, icon, title, subtitle }) => (
+          <Link key={id} to={practicePath(id)} className="card practice-link">
+            <span className="practice-icon" aria-hidden="true">{icon}</span>
+            <div>
+              <h2 className="practice-title">{title}</h2>
+              <div className="practice-subtitle">{subtitle}</div>
+            </div>
+          </Link>
+        ))}
+      </div>
     </>
   );
 }
