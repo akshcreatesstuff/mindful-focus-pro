@@ -13,6 +13,8 @@ export function useJournal(
   const [consent, setConsent] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // The entry whose plan just failed, so the message can appear beside it
+  const [failedId, setFailedId] = useState<string | null>(null);
 
   useEffect(
     () =>
@@ -31,7 +33,7 @@ export function useJournal(
       onPlan(entryId, plan);
     } catch (cause) {
       console.error(cause);
-      setError("Your entry is saved, but a plan couldn't be created. Try again from the entry.");
+      setFailedId(entryId);
     }
   }
 
@@ -40,6 +42,7 @@ export function useJournal(
     const text = draft.trim();
     if (!text) return;
     setError("");
+    setFailedId(null);
     setBusyId("new");
     try {
       const id = await repository.add(uid, text);
@@ -55,6 +58,7 @@ export function useJournal(
 
   async function retryPlan(entry: JournalEntry) {
     setError("");
+    setFailedId(null);
     setBusyId(entry.id);
     await createPlan(entry.id, entry.text);
     setBusyId(null);
@@ -75,6 +79,7 @@ export function useJournal(
     setConsent,
     busyId,
     error,
+    failedId,
     aiAvailable: analyst !== null,
     save,
     retryPlan,

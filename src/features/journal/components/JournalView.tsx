@@ -164,7 +164,6 @@ export default function JournalView({ uid, repository, analyst }: Props) {
                   type="button"
                   className="btn"
                   disabled={busy || !journal.consent}
-                  title={journal.consent ? undefined : "Tick the AI box above first"}
                   onClick={() => journal.retryPlan(entry)}
                 >
                   {journal.busyId === entry.id ? "Working…" : "Make a plan"}
@@ -180,6 +179,14 @@ export default function JournalView({ uid, repository, analyst }: Props) {
                 Delete
               </button>
             </div>
+            {!entry.plan && journal.aiAvailable && !journal.consent && (
+              <p className="why">To make a plan, first tick "Send this entry…" at the top of the page.</p>
+            )}
+            {!entry.plan && journal.failedId === entry.id && (
+              <p className="save-error" role="alert">
+                Your entry is saved, but a plan couldn't be created. Please try again.
+              </p>
+            )}
           </Card>
         ))}
       </div>
