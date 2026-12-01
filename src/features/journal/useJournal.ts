@@ -22,6 +22,7 @@ export function useJournal(
   const [error, setError] = useState("");
   // The entry whose plan just failed, so the message can appear beside it
   const [failedId, setFailedId] = useState<string | null>(null);
+  const [planning, setPlanning] = useState(false); // true while the AI is working
   const [busyStage, setBusyStage] = useState<BusyStage | null>(null);
 
   useEffect(
@@ -35,6 +36,7 @@ export function useJournal(
 
   async function createPlan(entryId: string, text: string) {
     if (!analyst) return;
+    setPlanning(true);
     try {
       const plan = await analyst.analyze(text, () => setBusyStage("retrying"));
       setBusyStage(null);
@@ -44,6 +46,8 @@ export function useJournal(
       console.error(cause);
       setFailedId(entryId);
       setBusyStage(cause instanceof AnalystBusyError ? "gaveUp" : null);
+    } finally {
+      setPlanning(false);
     }
   }
 
@@ -90,6 +94,7 @@ export function useJournal(
     busyId,
     error,
     failedId,
+    planningId: planning ? busyId : null,
     busyStage,
     closeBusyPopup: () => setBusyStage(null),
     aiAvailable: analyst !== null,

@@ -9,6 +9,7 @@ import {
 } from "../types";
 import { useJournal } from "../useJournal";
 import BusyPopup from "./BusyPopup";
+import MindfulLoader from "./MindfulLoader";
 import PlanView from "./PlanView";
 import SupportNote from "./SupportNote";
 
@@ -117,6 +118,7 @@ export default function JournalView({ uid, repository, analyst }: Props) {
               Save only
             </button>
           </div>
+          {journal.planningId === "new" && <MindfulLoader />}
           {journal.error && (
             <p className="save-error" role="alert">
               {journal.error}
@@ -184,6 +186,7 @@ export default function JournalView({ uid, repository, analyst }: Props) {
                 Delete
               </button>
             </div>
+            {journal.planningId === entry.id && <MindfulLoader />}
             {!entry.plan && journal.aiAvailable && !journal.consent && (
               <p className="why">To make a plan, first tick "Send this entry…" at the top of the page.</p>
             )}
