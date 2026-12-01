@@ -74,6 +74,9 @@ While a plan is being made, a carousel shows the messages in `features/journal/l
 
 If the AI is busy, the app tries twice more (after 3 and 8 seconds) and shows a pop-up.
 
+When the main model is out of quota, the app uses a backup, `gemini-3.5-flash-lite`
+(`VITE_GEMINI_BACKUP_MODEL`). The backup has its own limits.
+
 The default model is `gemini-3.8-flash`. On the free tier, Google may use entries to improve its
 products and human reviewers may read them. Move to the paid tier before collecting real journals.
 

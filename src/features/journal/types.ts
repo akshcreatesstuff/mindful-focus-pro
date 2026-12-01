@@ -42,6 +42,9 @@ export type BusyStage = "retrying" | "gaveUp";
 /** The AI is overloaded for the moment, so asking again later may work. */
 export class AnalystBusyError extends Error {}
 
+/** The AI has used up its allowance, so another model is needed for now. */
+export class AnalystQuotaError extends Error {}
+
 /** The AI that reads an entry. */
 export interface JournalAnalyst {
   /** `onRetry` is called if the analyst has to wait and ask again. */
