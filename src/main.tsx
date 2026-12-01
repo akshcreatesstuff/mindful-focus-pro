@@ -10,6 +10,7 @@ import { listenToAuth } from './features/auth/listenToAuth';
 import { DataServicesContext, type DataServices } from './app/DataServicesContext';
 import { createFirestoreJournal } from './features/journal/firebase/createFirestoreJournal';
 import { createGeminiAnalyst } from './features/journal/firebase/createGeminiAnalyst';
+import { withBackup } from './features/journal/withBackup';
 import { withRetry } from './features/journal/withRetry';
 import { createFirestoreProgress } from './features/progress/firebase/createFirestoreProgress';
 import { createDeviceNarrator } from './features/narration/createDeviceNarrator';
@@ -20,13 +21,15 @@ import './styles/theme.css';
 
 // The only place that chooses which providers the app uses
 const authService = auth ? createFirebaseAuthService(auth) : null;
+const analystFor = (model: string) => withRetry(createGeminiAnalyst(aiApp!, model));
 const dataServices: DataServices | null = db
   ? {
       progress: createFirestoreProgress(db),
       journal: createFirestoreJournal(db),
       analyst: aiApp
-        ? withRetry(
-            createGeminiAnalyst(aiApp, import.meta.env.VITE_GEMINI_MODEL || 'gemini-3.8-flash'),
+        ? withBackup(
+            analystFor(import.meta.env.VITE_GEMINI_MODEL || 'gemini-3.8-flash'),
+            analystFor(import.meta.env.VITE_GEMINI_BACKUP_MODEL || 'gemini-3.5-flash-lite'),
           )
         : null,
       voices: {

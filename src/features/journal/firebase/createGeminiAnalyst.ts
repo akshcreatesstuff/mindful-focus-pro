@@ -2,7 +2,7 @@ import type { FirebaseApp } from "firebase/app";
 import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from "firebase/ai";
 import { parsePlan } from "../parsePlan";
 import { journalInstructions } from "../prompt";
-import { AnalystBusyError, type JournalAnalyst } from "../types";
+import { AnalystBusyError, AnalystQuotaError, type JournalAnalyst } from "../types";
 
 const planSchema = Schema.object({
   properties: {
@@ -28,10 +28,15 @@ const planSchema = Schema.object({
 // Server errors that usually pass on their own, such as "high demand"
 const busyStatuses = [500, 502, 503, 504];
 
-const isBusy = (cause: unknown) =>
-  busyStatuses.includes(
-    (cause as { customErrorData?: { status?: number } })?.customErrorData?.status ?? 0,
-  );
+// Gives a failed request a meaning the rest of the app understands
+function toAnalystError(cause: unknown) {
+  const status = (cause as { customErrorData?: { status?: number } })?.customErrorData?.status;
+  if (status === 429) return new AnalystQuotaError("The AI is out of quota", { cause });
+  if (status && busyStatuses.includes(status)) {
+    return new AnalystBusyError("The AI is busy", { cause });
+  }
+  return cause;
+}
 
 export function createGeminiAnalyst(app: FirebaseApp, modelName: string): JournalAnalyst {
   const model = getGenerativeModel(getAI(app, { backend: new GoogleAIBackend() }), {
@@ -43,7 +48,7 @@ export function createGeminiAnalyst(app: FirebaseApp, modelName: string): Journa
   return {
     async analyze(text) {
       const result = await model.generateContent(text).catch((cause: unknown) => {
-        throw isBusy(cause) ? new AnalystBusyError("The AI is busy", { cause }) : cause;
+        throw toAnalystError(cause);
       });
       return parsePlan(result.response.text());
     },
