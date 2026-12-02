@@ -80,6 +80,13 @@ When the main model is out of quota, the app uses a backup, `gemini-3.5-flash-li
 The default model is `gemini-3.8-flash`. On the free tier, Google may use entries to improve its
 products and human reviewers may read them. Move to the paid tier before collecting real journals.
 
+## Right panel
+
+- **Paper Boat** is a short break game. It waits while a focus session is running.
+- **Song of the day:** add your Spotify links in `src/features/side-panel/mySpotify.ts`.
+- **Art corner:** images load from Wikimedia Commons. Add works to `artworks.ts` only if they are
+  out of copyright. Picasso and Dalí are linked, not shown.
+
 ## Timer chime and read-aloud
 
 - A soft chime repeats for about 30 seconds when a timer ends, on any page of the app. Press

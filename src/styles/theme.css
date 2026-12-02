@@ -705,3 +705,34 @@ button, a.nav-link { line-height: normal; }
 .loader-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: 0.35; }
 .loader-dot[aria-current="true"]::before { background: var(--warm); opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .loader-orb, .loader-slide { animation: none; } }
+
+/* ── Right panel ───────────────────────────────────── */
+.side-panel { display: grid; gap: 16px; align-content: start; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.panel-card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.panel-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; margin-bottom: 10px; }
+.panel-card .why { margin: 6px 0 10px; }
+.boat-stage { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--surface2); touch-action: manipulation; user-select: none; }
+.boat-stage canvas { display: block; width: 100%; height: auto; }
+.boat-score { margin-top: 8px; font-size: 11px; }
+.spotify-player { width: 100%; border: 0; border-radius: 12px; margin-bottom: 10px; }
+.panel-card a.btn { display: inline-block; text-decoration: none; }
+.art-image { display: block; width: 100%; height: 240px; object-fit: contain; background: var(--surface2); border-radius: 10px; }
+.art-missing { display: block; padding: 32px 12px; text-align: center; background: var(--surface2); border-radius: 10px; font-size: 12px; }
+.art-caption { margin: 8px 0 10px; font-size: 11px; }
+.art-links { list-style: none; margin-top: 10px; font-size: 11px; }
+/* Below the page on smaller screens */
+@media (max-width: 1199px) {
+  .app-shell { flex-direction: column; }
+  .app-shell > .main { flex: 1 0 auto; padding-bottom: 32px; }
+  .side-panel { margin-left: var(--nav-w); padding: 0 32px 48px; }
+}
+@media (max-width: 640px) { .side-panel { margin-left: 0; padding: 0 16px 48px; grid-template-columns: 1fr; } }
+/* Fixed to the right on wide screens */
+@media (min-width: 1200px) {
+  :root { --panel-w: 300px; }
+  .app-shell > .main { margin-right: var(--panel-w); }
+  .side-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel-w); overflow-y: auto;
+    grid-template-columns: 1fr; padding: 16px; border-left: 1px solid var(--border);
+  }
+}
