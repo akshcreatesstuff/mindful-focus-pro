@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { JournalPlan } from "../journal/types";
-import { comfortScript } from "./comfortScript";
+import { comfortScript, toSentences } from "./comfortScript";
 import type { VoiceChoice, VoiceOption, Voices } from "./types";
 import { loadChoice, saveChoice } from "./voicePreference";
 
@@ -9,6 +9,20 @@ const sample = [
   "Let's take this one gentle step at a time.",
 ];
 export const sampleId = "sample";
+
+const statusOf = (cause: unknown) =>
+  (cause as { customErrorData?: { status?: number } })?.customErrorData?.status;
+
+// Says in plain words why a voice didn't play
+function explain(cause: unknown, device = false) {
+  const detail = cause instanceof Error ? cause.message : "";
+  if (device) return `This device couldn't read aloud (${detail || "no reason given"}). Try another voice in the sidebar, or another browser.`;
+  const status = statusOf(cause);
+  if (status === 429) return "The AI voices have reached today's free limit, so they'll work again tomorrow.";
+  if (status === 403) return "The AI voice was blocked. Check that App Check and the Gemini API are set up.";
+  if (/blocking sound/i.test(detail)) return detail;
+  return `The AI voice isn't available just now (${detail || "no reason given"}).`;
+}
 
 // Voice choice and playback: one thing is read at a time, and it stops when the page is left
 export function useReadAloud(userId: string, voices: Voices) {
@@ -29,7 +43,14 @@ export function useReadAloud(userId: string, voices: Voices) {
     setReadingId(null);
   }
 
-  async function play(id: string, sentences: string[], voice: VoiceChoice | null) {
+  // `canFallBack` is true only when the person never picked a voice, so a chosen voice is
+  // never swapped for another one behind their back
+  async function play(
+    id: string,
+    sentences: string[],
+    voice: VoiceChoice | null,
+    canFallBack = false,
+  ) {
     stop();
     const controller = new AbortController();
     current.current = controller;
@@ -43,13 +64,21 @@ export function useReadAloud(userId: string, voices: Voices) {
     } catch (cause) {
       if (!controller.signal.aborted) {
         console.error(cause);
-        // No silent switch to another voice: the person chose this one
-        const reason = cause instanceof Error ? ` (${cause.message})` : "";
-        setProblem(
-          useAi
-            ? `The AI voice isn't available just now. Try again, or choose a voice on this device.${reason}`
-            : `This device couldn't read aloud.${reason}`,
-        );
+        const why = explain(cause);
+        if (useAi && canFallBack) {
+          // Said out loud and on screen, never silently
+          setProblem(`${why} Your device's voice is reading instead; pick one in the sidebar.`);
+          try {
+            await voices.device.speak(sentences, controller.signal);
+          } catch (again) {
+            if (!controller.signal.aborted) {
+              console.error(again);
+              setProblem(`${why} This device couldn't read aloud either. ${explain(again, true)}`);
+            }
+          }
+        } else {
+          setProblem(useAi ? `${why} Try again, or choose a voice on this device.` : explain(cause, true));
+        }
       }
     } finally {
       if (current.current === controller) {
@@ -77,7 +106,11 @@ export function useReadAloud(userId: string, voices: Voices) {
       saveChoice(userId, next);
     },
     read: (id: string, plan: JournalPlan, aiAllowed: boolean) =>
-      play(id, comfortScript(plan), choice ?? automatic(aiAllowed)),
-    playSample: (aiAllowed: boolean) => play(sampleId, sample, choice ?? automatic(aiAllowed)),
+      play(id, comfortScript(plan), choice ?? automatic(aiAllowed), choice === null),
+    /** Reads a short message as it is written, such as a reply in a conversation. */
+    readText: (id: string, text: string, aiAllowed: boolean) =>
+      play(id, toSentences(text), choice ?? automatic(aiAllowed), choice === null),
+    playSample: (aiAllowed: boolean) =>
+      play(sampleId, sample, choice ?? automatic(aiAllowed), choice === null),
   };
 }

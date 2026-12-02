@@ -49,7 +49,7 @@ export default function Sidebar({ open, email, onNavigate, onLogout }: Props) {
         <NavLink
           key={path}
           to={path}
-          end
+          end={path === "/"}
           onClick={onNavigate}
           className={linkClass}
         >

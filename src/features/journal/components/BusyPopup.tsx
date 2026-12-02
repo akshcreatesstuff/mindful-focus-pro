@@ -10,7 +10,7 @@ const messages = {
   gaveUp: {
     icon: "🌙",
     title: "Still a bit busy",
-    body: "Your entry is safe. Give it a few minutes, then press “Make a plan” on the entry.",
+    body: "Your entry is safe. Give it a few minutes, then try again.",
   },
 };
 
