@@ -82,7 +82,7 @@ products and human reviewers may read them. Move to the paid tier before collect
 
 ## Journal entry page
 
-Each entry has its own page at `/journal/<id>`, opened with **Open in new tab**. It holds a
+The Journal page lists entries as cards. **Open** shows one entry on its own page at `/journal/<id>`. It holds a
 checklist (ticks are saved) and a conversation with the AI, which can also update the
 checklist. Messages are stored on the entry. After changing `firestore.rules`, run
 `firebase deploy --only firestore:rules`.

@@ -5,13 +5,13 @@ import { Card } from "../../practices/components/Blocks";
 import {
   maxEntryLength,
   type JournalAnalyst,
+  type JournalEntry,
   type JournalPlan,
   type JournalRepository,
 } from "../types";
 import { useJournal } from "../useJournal";
 import BusyPopup from "./BusyPopup";
 import MindfulLoader from "./MindfulLoader";
-import PlanView from "./PlanView";
 import SupportNote from "./SupportNote";
 
 type Props = {
@@ -19,6 +19,17 @@ type Props = {
   repository: JournalRepository;
   analyst: JournalAnalyst | null;
 };
+
+// A short line under a card: how far along the checklist is, and how long the talk has been
+function cardNote(entry: JournalEntry) {
+  const steps = entry.plan && !entry.plan.needsSupport ? entry.plan.steps : [];
+  const parts = [];
+  if (steps.length > 0) parts.push(`${steps.filter((step) => step.done).length} of ${steps.length} done`);
+  else if (!entry.plan) parts.push("No plan yet");
+  const messages = entry.chat?.length ?? 0;
+  if (messages > 0) parts.push(`${messages} ${messages === 1 ? "message" : "messages"}`);
+  return parts.join(" · ");
+}
 
 export default function JournalView({ uid, repository, analyst }: Props) {
   const reader = useReader();
@@ -154,59 +165,77 @@ export default function JournalView({ uid, repository, analyst }: Props) {
         {journal.entries === null && !journal.error && <p className="why">Loading entries…</p>}
         {journal.entries?.length === 0 && <p className="why">Your saved entries will appear here.</p>}
 
-        {journal.entries?.map((entry) => (
-          <Card key={entry.id} label={new Date(entry.createdAt).toLocaleString()}>
-            <p className="entry-text">{entry.text}</p>
-            {entry.plan && <PlanView plan={entry.plan} />}
-            <div className="journal-actions">
-              <Link className="btn" to={`/journal/${entry.id}`} target="_blank" rel="noreferrer">
-                Open in new tab
+        <div className="entry-grid">
+          {journal.entries?.map((entry) => (
+            <article key={entry.id} className="card entry-card">
+              <Link className="entry-card-link" to={`/journal/${entry.id}`}>
+                <div className="card-label">{new Date(entry.createdAt).toLocaleString()}</div>
+                <p className="entry-text entry-snippet">{entry.text}</p>
               </Link>
-              {entry.plan &&
-                (reader.readingId === entry.id ? (
-                  <button type="button" className="btn primary" onClick={reader.stop}>
-                    Stop
-                  </button>
-                ) : (
+              {entry.plan && (
+                <div className="plan">
+                  {entry.plan.needsSupport ? (
+                    <>
+                      <p><strong>Please reach out</strong></p>
+                      <SupportNote />
+                    </>
+                  ) : (
+                    <p className="entry-summary">{entry.plan.summary}</p>
+                  )}
+                </div>
+              )}
+              <p className="why">{cardNote(entry)}</p>
+              <div className="journal-actions">
+                <Link className="btn primary" to={`/journal/${entry.id}`}>
+                  Open
+                </Link>
+                {entry.plan &&
+                  !entry.plan.needsSupport &&
+                  (reader.readingId === entry.id ? (
+                    <button type="button" className="btn" onClick={reader.stop}>
+                      Stop
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => reader.read(entry.id, entry.plan!, journal.consent)}
+                    >
+                      Talk me through it
+                    </button>
+                  ))}
+                {!entry.plan && journal.aiAvailable && (
                   <button
                     type="button"
-                    className="btn primary"
-                    onClick={() => reader.read(entry.id, entry.plan!, journal.consent)}
+                    className="btn"
+                    disabled={busy || !journal.consent}
+                    onClick={() => journal.retryPlan(entry)}
                   >
-                    Talk me through it
+                    {journal.busyId === entry.id ? "Working…" : "Make a plan"}
                   </button>
-                ))}
-              {!entry.plan && journal.aiAvailable && (
+                )}
                 <button
                   type="button"
                   className="btn"
-                  disabled={busy || !journal.consent}
-                  onClick={() => journal.retryPlan(entry)}
+                  onClick={() => {
+                    if (window.confirm("Delete this entry for good?")) journal.remove(entry.id);
+                  }}
                 >
-                  {journal.busyId === entry.id ? "Working…" : "Make a plan"}
+                  Delete
                 </button>
+              </div>
+              {journal.planningId === entry.id && <MindfulLoader />}
+              {!entry.plan && journal.aiAvailable && !journal.consent && (
+                <p className="why">To make a plan, first tick "Send this entry…" at the top of the page.</p>
               )}
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  if (window.confirm("Delete this entry for good?")) journal.remove(entry.id);
-                }}
-              >
-                Delete
-              </button>
-            </div>
-            {journal.planningId === entry.id && <MindfulLoader />}
-            {!entry.plan && journal.aiAvailable && !journal.consent && (
-              <p className="why">To make a plan, first tick "Send this entry…" at the top of the page.</p>
-            )}
-            {!entry.plan && journal.failedId === entry.id && (
-              <p className="save-error" role="alert">
-                Your entry is saved, but a plan couldn't be created. Please try again.
-              </p>
-            )}
-          </Card>
-        ))}
+              {!entry.plan && journal.failedId === entry.id && (
+                <p className="save-error" role="alert">
+                  Your entry is saved, but a plan couldn't be created. Please try again.
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   );
