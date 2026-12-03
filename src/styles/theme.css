@@ -750,3 +750,15 @@ a.btn { display: inline-block; text-decoration: none; }
 .chat-msg.you { align-self: flex-end; background: var(--warm-light); border-bottom-right-radius: 4px; }
 .chat-msg.ai { align-self: flex-start; background: var(--surface2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
 .chat-who { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+
+/* ── Journal entry cards ───────────────────────────── */
+.entry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.entry-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; transition: border-color var(--transition); }
+.entry-card:hover { border-color: var(--warm); }
+.entry-card-link { color: inherit; text-decoration: none; display: block; }
+.entry-card-link:hover { text-decoration: none; }
+.entry-card .card-label { margin-bottom: 10px; }
+.entry-snippet, .entry-summary { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.entry-snippet { -webkit-line-clamp: 4; line-clamp: 4; }
+.entry-summary { -webkit-line-clamp: 3; line-clamp: 3; margin: 0; color: var(--muted); font-size: 12px; }
+.entry-card .journal-actions { margin-top: auto; }
