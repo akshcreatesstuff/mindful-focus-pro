@@ -43,6 +43,10 @@ const busyStatuses = [500, 502, 503, 504];
 // Gives a failed request a meaning the rest of the app understands
 function toAnalystError(cause: unknown) {
   const status = (cause as { customErrorData?: { status?: number } })?.customErrorData?.status;
+  // Google also uses 429 for "overloaded", which passes on its own, unlike a used-up allowance
+  if (status === 429 && /overloaded/i.test(String((cause as Error)?.message))) {
+    return new AnalystBusyError("The AI is busy", { cause });
+  }
   if (status === 429) return new AnalystQuotaError("The AI is out of quota", { cause });
   if (status && busyStatuses.includes(status)) {
     return new AnalystBusyError("The AI is busy", { cause });

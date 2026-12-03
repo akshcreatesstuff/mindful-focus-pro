@@ -19,6 +19,16 @@ import { aiApp, auth, db } from './services/firebase';
 import './index.css';
 import './styles/theme.css';
 
+// Speech needs a text-to-speech model. A text model (like gemini-3.5-flash) answers with words
+// and no sound, so a name without "tts" is ignored.
+function ttsModel() {
+  const wanted = import.meta.env.VITE_GEMINI_TTS_MODEL;
+  if (!wanted) return 'gemini-3.8-flash-tts';
+  if (/tts/i.test(wanted)) return wanted;
+  console.warn(`VITE_GEMINI_TTS_MODEL "${wanted}" is not a text-to-speech model; using gemini-3.8-flash-tts.`);
+  return 'gemini-3.8-flash-tts';
+}
+
 // The only place that chooses which providers the app uses
 const authService = auth ? createFirebaseAuthService(auth) : null;
 const analystFor = (model: string) => withRetry(createGeminiAnalyst(aiApp!, model));
@@ -36,7 +46,7 @@ const dataServices: DataServices | null = db
         ai: aiApp
           ? createGeminiNarrator(
               aiApp,
-              import.meta.env.VITE_GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts',
+              ttsModel(),
             )
           : null,
         device: createDeviceNarrator(),

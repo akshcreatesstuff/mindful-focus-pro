@@ -18,9 +18,11 @@ function explain(cause: unknown, device = false) {
   const detail = cause instanceof Error ? cause.message : "";
   if (device) return `This device couldn't read aloud (${detail || "no reason given"}). Try another voice in the sidebar, or another browser.`;
   const status = statusOf(cause);
+  if (status === 429 && /overloaded/i.test(detail)) return "The AI voices are very busy right now.";
   if (status === 429) return "The AI voices have reached today's free limit, so they'll work again tomorrow.";
   if (status === 403) return "The AI voice was blocked. Check that App Check and the Gemini API are set up.";
   if (/blocking sound/i.test(detail)) return detail;
+  if (/no audio/i.test(detail)) return "The AI answered without sound. Check that VITE_GEMINI_TTS_MODEL in .env is a text-to-speech model, or remove it.";
   return `The AI voice isn't available just now (${detail || "no reason given"}).`;
 }
 
