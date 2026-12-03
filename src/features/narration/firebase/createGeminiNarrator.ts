@@ -24,7 +24,9 @@ export function createGeminiNarrator(app: FirebaseApp, modelName: string): Narra
     },
 
     async speak(sentences, signal, voiceName) {
-      await unlockAudio();
+      if (!(await unlockAudio())) {
+        throw new Error("Your browser is blocking sound. Click the page once, then try again.");
+      }
       const known = geminiVoices.some((voice) => voice.name === voiceName);
       const model = modelFor(known ? voiceName! : defaultAiVoice);
       const result = await model.generateContent(sentences.join("\n"), { signal });

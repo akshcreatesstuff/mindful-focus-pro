@@ -705,3 +705,48 @@ button, a.nav-link { line-height: normal; }
 .loader-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: 0.35; }
 .loader-dot[aria-current="true"]::before { background: var(--warm); opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .loader-orb, .loader-slide { animation: none; } }
+
+/* ── Right panel ───────────────────────────────────── */
+.side-panel { display: grid; gap: 16px; align-content: start; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.panel-card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.panel-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; margin-bottom: 10px; }
+.panel-card .why { margin: 6px 0 10px; }
+.boat-stage { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--surface2); touch-action: manipulation; user-select: none; }
+.boat-stage canvas { display: block; width: 100%; height: auto; }
+.boat-score { margin-top: 8px; font-size: 11px; }
+.spotify-player { width: 100%; border: 0; border-radius: 12px; margin-bottom: 10px; }
+.panel-card a.btn { display: inline-block; text-decoration: none; }
+.art-image { display: block; width: 100%; height: auto; min-height: 200px; max-height: 55vh; object-fit: contain; background: var(--surface2); border-radius: 10px; }
+.art-missing { display: block; padding: 32px 12px; text-align: center; background: var(--surface2); border-radius: 10px; font-size: 12px; }
+.art-caption { margin: 8px 0 10px; font-size: 11px; }
+.art-links { list-style: none; margin-top: 10px; font-size: 11px; }
+/* Below the page on smaller screens */
+@media (max-width: 1199px) {
+  .app-shell { flex-direction: column; }
+  .app-shell > .main { flex: 1 0 auto; padding-bottom: 32px; }
+  .side-panel { margin-left: var(--nav-w); padding: 0 32px 48px; }
+}
+@media (max-width: 640px) { .side-panel { margin-left: 0; padding: 0 16px 48px; grid-template-columns: 1fr; } }
+/* Fixed to the right on wide screens */
+@media (min-width: 1200px) {
+  /* The panel grows with the screen, and the page is centred in what's left */
+  :root { --panel-w: clamp(300px, 24vw, 620px); }
+  .app-shell > .main {
+    margin-right: var(--panel-w);
+    max-width: none;
+    padding-inline: max(48px, calc((100vw - var(--nav-w) - var(--panel-w) - 1000px) / 2));
+  }
+  .side-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel-w); overflow-y: auto;
+    grid-template-columns: 1fr; padding: 16px clamp(16px, 2vw, 32px); border-left: 1px solid var(--border);
+  }
+}
+
+/* ── Entry page conversation ───────────────────────── */
+a.btn { display: inline-block; text-decoration: none; }
+.chat { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.chat-msg { max-width: 90%; padding: 12px 16px; border-radius: 16px; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chat-msg p { margin: 0 0 8px; }
+.chat-msg.you { align-self: flex-end; background: var(--warm-light); border-bottom-right-radius: 4px; }
+.chat-msg.ai { align-self: flex-start; background: var(--surface2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.chat-who { font-size: 10px; color: var(--muted); margin-bottom: 4px; }

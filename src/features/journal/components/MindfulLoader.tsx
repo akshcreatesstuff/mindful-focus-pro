@@ -4,7 +4,7 @@ import { loaderSlides } from "../loaderSlides";
 const slideMs = 6000;
 
 /** A gentle carousel to read while the AI makes a plan. */
-export default function MindfulLoader() {
+export default function MindfulLoader({ label = "Making your plan…" }: { label?: string }) {
   // Start somewhere different each time
   const [index, setIndex] = useState(() => Math.floor(Math.random() * loaderSlides.length));
 
@@ -19,7 +19,7 @@ export default function MindfulLoader() {
   return (
     <div className="loader">
       <div className="loader-orb" aria-hidden="true" />
-      <p className="loader-status" role="status">Making your plan…</p>
+      <p className="loader-status" role="status">{label}</p>
       <figure className="loader-slide" key={index}>
         <div className="loader-icon" aria-hidden="true">{icon}</div>
         <blockquote>{text}</blockquote>

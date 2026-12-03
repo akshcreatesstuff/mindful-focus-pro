@@ -13,7 +13,7 @@ function simpleMessage(plan: JournalPlan) {
   return `Hey, I'm glad you wrote this down. ${first} I really think this plan might help. Take it gently, one step at a time. I'm cheering for you.`;
 }
 
-const toSentences = (text: string) =>
+export const toSentences = (text: string) =>
   text.split(/(?<=[.!?…।])\s+/).map((line) => line.trim()).filter(Boolean);
 
 /** What is said aloud: a short word of comfort, not the plan on screen. */

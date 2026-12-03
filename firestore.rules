@@ -38,9 +38,10 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['text', 'createdAt', 'plan'])
           && request.resource.data.text is string
           && request.resource.data.text.size() <= 5000;
-        // Only the AI plan can be added to an entry afterwards
+        // Afterwards only the plan and the conversation about it can change
         allow update: if isOwner(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan']);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan', 'chat'])
+          && (!('chat' in request.resource.data) || request.resource.data.chat.size() <= 200);
       }
     }
 

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
+import SidePanel from "../features/side-panel/SidePanel";
 import { streakOf } from "../features/progress/progressModel";
 import { useProgress } from "../features/progress/useProgress";
 import Sidebar from "./Sidebar";
@@ -59,6 +60,7 @@ export default function AppShell({ email, onLogout, children }: Props) {
           )}
           {children}
         </main>
+        <SidePanel />
       </div>
     </>
   );

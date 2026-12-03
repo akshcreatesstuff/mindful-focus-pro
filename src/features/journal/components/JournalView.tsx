@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useReader } from "../../narration/useReader";
 import { Card } from "../../practices/components/Blocks";
 import {
@@ -49,6 +50,12 @@ export default function JournalView({ uid, repository, analyst }: Props) {
   return (
     <div className="page">
       <h1>Journal</h1>
+
+      {reader.problem && (
+        <p className="save-error" role="alert">
+          {reader.problem}
+        </p>
+      )}
 
       {journal.busyStage && (
         <BusyPopup stage={journal.busyStage} onClose={journal.closeBusyPopup} />
@@ -152,6 +159,9 @@ export default function JournalView({ uid, repository, analyst }: Props) {
             <p className="entry-text">{entry.text}</p>
             {entry.plan && <PlanView plan={entry.plan} />}
             <div className="journal-actions">
+              <Link className="btn" to={`/journal/${entry.id}`} target="_blank" rel="noreferrer">
+                Open in new tab
+              </Link>
               {entry.plan &&
                 (reader.readingId === entry.id ? (
                   <button type="button" className="btn primary" onClick={reader.stop}>
